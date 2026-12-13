@@ -1,164 +1,136 @@
+![FANVAULT — Made by fans. Delivered to artists. Festival prototype for web, Android and ESP32-CAM.](docs/assets/fanvault.png)
+
+<p align="center">
+  <a href="#app-tour"><strong>App tour</strong></a> &nbsp;·&nbsp;
+  <a href="#quick-start"><strong>Quick start</strong></a> &nbsp;·&nbsp;
+  <a href="#camera-demo"><strong>Camera demo</strong></a> &nbsp;·&nbsp;
+  <a href="#architecture"><strong>Architecture</strong></a> &nbsp;·&nbsp;
+  <a href="#github-pages"><strong>GitHub Pages</strong></a>
+</p>
+
 # FANVAULT
 
-*Made by fans. Delivered to artists.*
+A fan spends days drawing a portrait for an artist. At a crowded festival, how does it get backstage?
 
-FANVAULT is a festival prototype that gives fans a designated place to leave handmade gifts for artists. Fans submit a photo before the event, track their gift on a phone and use a QR pass at a supervised locker. Festival staff use a separate dashboard to see what each compartment holds, who the gift is for and which items are ready to collect.
+**FANVAULT** gives the fan a place to submit the drawing, a station to bring it to and a way to follow its progress. Festival staff review the submission, compare the physical artwork with the uploaded photo and supervise the handoff. Fans can also share their work in a public gallery.
 
-[How it works](#how-it-works) · [Windows setup](#run-the-windows-prototype) · [Android over USB](#android-over-usb-on-windows) · [ESP32-CAM guide](hardware/README.md) · [Developer notes](#developer-notes)
+**Prototype scope** · Two concept festivals, eight demo stations and 96 simulated compartments. The maps, 2027 dates, artists and demand are illustrative. No festival or artist partnership is implied.
 
-> **Prototype status**  
-> Beach, Please! and NIBIRU are concept environments. The maps, 2027 dates, sample artists and demand figures are illustrative. The Android test APK needs a Windows PC running the local server and a USB connection.
+## App tour
 
-## Why we built FANVAULT
+| Find a campaign | Vote on fan art | Find a station |
+| :---: | :---: | :---: |
+| <img src="docs/assets/artists.png" alt="Artist campaigns and remaining capacity" width="245"> | <img src="docs/assets/poll.png" alt="Community poll with the original Pearl Noir and Blue Ink sketches" width="245"> | <img src="docs/assets/map.png" alt="Four concept locker stations on the festival map" width="245"> |
 
-Imagine spending a week drawing a portrait of your favorite artist. You arrive at the festival with the drawing in your bag. Where do you leave it? Who makes sure it reaches the right team? How do you know when someone has collected it?
+For an interactive tour, open [`docs/index.html`](docs/index.html) in a browser after downloading the project. It works offline without an account, camera or server.
 
-FANVAULT gives that drawing a record the fan and festival staff can follow. The artist's team sets a limit on how many gifts it can receive. Fans find out whether they have a place before bringing their work. At collection time, staff can group gifts by artist and see exactly which compartments to visit.
+1. **Choose an artist.** Check accepted categories, capacity and deadlines. Upload a photo of a handmade gift and follow its status in **My Gifts**.
+2. **Share by choice.** Publish an eligible creation with consent. Visitors can browse the gallery. Signed-in fans can like, save privately and vote in community polls.
+3. **Get a place.** Selection requires a verified ticket for the same festival. When demand exceeds capacity, a raffle allocates places. Community likes and votes have no effect on selection.
+4. **Bring the original.** Staff inspect the piece, supervise the deposit and record final clearance and delivery.
 
-## How it works
+> **Two different codes**  
+> The artwork QR identifies a submission for the camera check. The separate locker access pass requires staff inspection. A photo match alone cannot authorize a deposit or operate a door.
 
-1. **Submit a creation.** Choose the festival and artist, upload a photo, and describe the gift and its size. The app creates an artwork QR code linked to the submission.
-2. **Check eligibility.** Image recognition helps flag possible mismatches with the artist's rules. Staff review the submission. Selection requires a verified ticket for the same event.
-3. **Allocate places.** If the artist has room for every eligible submission, everyone gets a place. If demand exceeds capacity, a free random draw determines who gets a place. The remaining fans join a waiting list.
-4. **Find the locker.** Selected fans can check their assignment in **My Gifts** and locate the station on the event map. Staff inspect the physical gift before authorizing the separate locker access pass.
-5. **Compare the artwork.** At the station, the ESP32-CAM captures the item for comparison with the uploaded photo. Staff review uncertain results or mismatches.
-6. **Complete the handoff.** After final clearance, staff collect the gifts by artist and record delivery. Fans can follow the latest recorded status in **My Gifts**.
+## Quick start
 
-### Why there are two QR codes
+For the working application, use **Windows, Node.js 26, npm** and a Base44 app you can access. The gallery and festival map work without an ESP32-CAM.
 
-| Code | When it appears | What it does |
-| --- | --- | --- |
-| Artwork QR | When the fan submits a creation | Identifies the submission for review and comparison. It cannot open a locker. |
-| Locker access pass | After selection and staff inspection | Authorizes the approved deposit at the assigned compartment. |
-
-A close visual match cannot prove that two objects are identical or that a gift is safe. Staff remain responsible for physical inspection and final clearance.
-
-### Community Choice
-
-Fans can opt in to share artwork in the gallery and like other fans' creations. Community Choice recognizes popular work independently of the locker draw. For example, if an artist accepts 20 gifts and 35 fans qualify, the draw assigns 20 places and the other 15 fans join the waiting list. A fan's like count has no effect on those odds.
-
-## What the prototype brings together
-
-| Component | Role |
-| --- | --- |
-| **FANVAULT** | The fan interface for browsing campaigns, submitting artwork, viewing passes and tracking gifts. |
-| **FANVAULT Control** | The organizer dashboard for reviewing gifts, checking reservations and grouping collections by artist. |
-| **ESP32-CAM** | Captures QR codes and fresh photos at the station. See the [Windows setup, wiring and hardware verification guide](hardware/README.md). |
-| **Imagga** | Supplies image tags for the preliminary category check. |
-| **VAULTBOT** | Uses Gemini to answer questions. Personal results and assignments come from the signed-in user's records. |
-
-The two interfaces share a backend. The demo includes **two festival environments, eight example stations and a set of sample campaigns**. A station on the map represents configured inventory. Connecting a physical camera or locker requires separate hardware setup.
-
-## Run the Windows prototype
-
-Use **Node.js 26** and **npm**. From the project root, install dependencies on a fresh checkout.
+From a fresh checkout, install dependencies and link your Base44 app if this folder is not already linked.
 
 ```powershell
-npm ci
+npm.cmd ci
+npx.cmd --yes base44@0.3.10 link
 ```
 
-Link the intended Base44 app if needed and set the public app ID in `.env.local`. See [Server settings](#server-settings) for optional provider credentials. Then start the prototype.
+Set `VITE_BASE44_APP_ID` in the ignored `.env.local` file to your public app ID. Add only the optional settings you need from [`.env.example`](.env.example). Keep provider keys and device tokens server-side.
 
 ```powershell
 .\Start-FanVault.cmd
 ```
 
-Open [http://localhost:5173/](http://localhost:5173/) and keep the terminal open. The launcher starts the Base44 CLI on port `4400` and Vite on port `5173`. Running the launcher again reuses an active session.
+Open [FANVAULT](http://localhost:5173/) and keep the terminal running. The launcher starts Base44 on port **4400** and Vite on **5173**. It reuses an existing FANVAULT session.
 
-### Local data and uploads
-
-- The CLI handles local sign-in and private files. Local accounts and uploads can be temporary.
-- The launcher places temporary files under `%LOCALAPPDATA%\FanVault\DevTemp\` for the server process. Keep that folder intact while the server is running. Base44 creates a fresh media directory on each start.
-- If a cleanup tool removes the active directory, stop the server, run `Start-FanVault.cmd` again and reselect the photo. Restarting cannot recover deleted files.
-- The development Worker uses the local D1 binding in Vite for demo records because the CLI does not provide TanStack handlers with a service credential. Local D1 state lives under `.wrangler\`.
-- Startup uses deterministic demo data and makes no production setup writes. Configured AI calls still reach external providers and may incur costs.
-
-## Android over USB on Windows
-
-The test APK opens the same local FANVAULT server as the desktop browser. Keep the PC running, the server window open and the cable connected. Running independently of the PC requires a hosted HTTPS deployment and a new Android build.
-
-1. Install Android SDK Platform-Tools if needed. Connect one unlocked Android phone with USB debugging enabled and authorize the computer when prompted.
-2. Double-click `Install-APK.cmd` next to `FANVAULT.apk`. The script installs the debug build, starts or reuses the server, forwards ports `5173` and `4400`, and opens the app.
-3. After reconnecting the phone, run `Connect-Android.cmd` to restore the connection. If the connection help screen remains visible, tap **Reîncearcă**.
-
-To rebuild the Android wrapper from `mobile`, run `Build-APK.cmd` with Android Studio's JDK 21, Android SDK 36 and Build Tools 35.0.0. The script verifies the debug signature and writes `FANVAULT.apk` to the project root. The PC serves web changes directly.
-
-## Server settings
-
-Store local values in the ignored `.env.local` file and restart the server after changes. For hosting, set each required name separately in Base44 dashboard secrets or with `base44 secrets set`. Never use the `VITE_` prefix for provider credentials.
-
-| Variable | Purpose |
+| Try locally | What to look for |
 | --- | --- |
-| `GEMINI_API_KEY` | Authenticates VAULTBOT. |
-| `GEMINI_MODEL` | Selects the chat model. The project default is `gemini-3.5-flash-lite`. |
-| `CV_SERVICE_KEY` and `CV_SERVICE_SECRET` | Authenticate Imagga. FANVAULT sends image bytes only. Missing credentials enable demo or manual review. |
-| `GCV_SERVICE_KEY` | Optional credential for the Google Cloud Vision tools. |
-| `CV_SERVICE_URL` and `CV_CUSTOM_KEY` | Configure and authenticate the legacy custom endpoint. |
-
-Keep provider credentials separate. Signed-in chat allows eight model requests per minute per user, per Worker. For high-volume hosted use, enforce an additional shared quota at the edge.
-
-## Developer notes
-
-### Demo and hosted data
-
-Event configuration lives in `src/lib/events.ts`. The rest of the application uses JavaScript and JSX. The selected event persists in browser storage.
-
-In hosted mode, Base44 supplies entity storage. Use **Load demo data** in the organizer dashboard only in an authorized demo environment. This action creates missing demo campaigns and lockers before you accept test gifts. The fallback catalog alone does not provision hardware.
-
-### Verification
-
-```bash
-npm run typecheck
-npm run lint
-npm test
-npm run build
-```
-
-The type check covers the event configuration. Tests use an in-memory SQLite fixture, stubbed framework wiring and mocked provider responses. They do not use live credentials. Verify the camera separately using the [hardware guide](hardware/README.md).
-
-### Build and publish
-
-```bash
-npm run build
-```
-
-The build produces `dist/client` for assets and `dist/server` for the Worker. The server renders the HTML document from `src/routes/__root.jsx`, so there is no static `index.html`. The [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/) runs server code in `workerd` during development and builds.
-
-When ready to publish, confirm the linked Base44 app and target environment. Use the Base44 builder or run the deployment command separately.
-
-```bash
-base44 deploy
-```
+| [Artists](http://localhost:5173/artists) | Filter campaigns and compare capacity. |
+| [Community](http://localhost:5173/community) | Open **Polls** to see the portrait matchup. Sign in to vote. |
+| [Vault map](http://localhost:5173/vaultmap) | Switch festivals and select a station. |
+| [Hardware settings](http://localhost:5173/admin/hardware) | Staff can run a camera check with the bridge connected. |
 
 <details>
-<summary>Base44 and TanStack implementation notes</summary>
+<summary><strong>Android over USB</strong></summary>
 
-#### Pages and authentication
+The debug APK displays the web app served by your PC. Install Android SDK Platform-Tools. To build the APK, use Android Studio's JDK 21, Android SDK 36 and Build Tools 35.0.0.
 
-Pages live in `src/routes/`. A route's `loader` runs on the server for document requests and in the browser for client navigation. Read the resolved data with `Route.useLoaderData()`.
+1. Run `Build-APK.cmd` to build and verify `FANVAULT.apk` from [mobile](mobile/).
+2. Connect one unlocked phone, enable USB debugging and accept the authorization prompt.
+3. Run `Install-APK.cmd` to install the APK, start or reuse the server, forward both ports and open the app.
+4. Keep the cable connected. After reconnecting, run `Connect-Android.cmd` and tap **Reîncearcă** if the connection screen remains visible.
 
-Authentication resolves on the client after hydration through `useAuth()`. The server is anonymous on a document request. Set `ssr: false` on per-user pages. The starter provides login, registration, password reset, MCP consent and a gate for `src/routes/_authed/` in `src/components/auth/`. See **Adding Authentication** in `AGENTS.md` for wiring instructions.
-
-#### Server functions and permissions
-
-Use `createServerFn` for application RPCs. The starter groups these functions in `src/lib/server-fns.js` when the first one is created. In `src/start.js`, `authMiddleware` forwards the visitor's token so `context.getBase44()` acts as the visitor and respects entity access rules.
-
-Treat every server function and server route as a public endpoint. Validate input and permissions on the server. The `asServiceRole` client bypasses entity access rules. Use it only after authenticating the caller with `.middleware([requireUser])` and checking authorization for the specific records involved. See **Server Security** in `AGENTS.md`.
-
-Only call `context.getBase44()` in handlers that require Base44. It reads platform headers. Handlers that never call it can run without those headers.
-
-#### Server routes and secrets
-
-Use `src/routes/api/*.js` for raw HTTP endpoints such as webhooks, downloads and feeds. Pages in the app use server functions. For callers without a Base44 login, a private app leaves only the `src/routes/api/public-routes/` prefix open. Verify signed links and webhooks with `verifyCaller` from `src/lib/auth-middleware.js`.
-
-In `src/start.js`, `base44RequestMiddleware` runs on every request. Route handlers receive `request`, `params` and `context`, including `context.getBase44()`.
-
-Keep server-only code in `*.server.js` files so TanStack excludes it from browser bundles. In Base44 runtime handlers, read secrets inside the handler using `secrets.get("NAME")` from `base44:runtime`. Avoid `process.env` in those handlers.
-
-#### AI gateway and caching
-
-The starter also includes TanStack AI support through the Base44 AI gateway. Gateway usage draws on the app's AI credits without a separate provider key. The adapter is built by `gatewayModel(context.getBase44())` in `src/lib/ai.server.js`. See `AGENTS.md` for a streaming example using a server function and `useChat`. The direct Gemini configuration for VAULTBOT is documented under [Server settings](#server-settings).
-
-Routes opt into platform caching through `headers()` with a directive such as `Cache-Control: public, s-maxage=…`. Other responses are served fresh.
+The PC serves web updates directly. Standalone use requires a hosted HTTPS application and a new Android build.
 
 </details>
+
+## Camera demo
+
+The [Windows hardware guide](hardware/README.md) covers the AI Thinker ESP32-CAM, firmware, private configuration, Python 3.12 environment and troubleshooting. Use a private test network. Keep the camera off the public internet.
+
+**With the board configured**, start FANVAULT, then run `Connect-Camera.cmd` with the IP shown in the serial monitor. Reuse `Start-Camera.cmd` if the saved address is unchanged.
+
+| On the phone | At the staff console |
+| --- | --- |
+| Submit a drawing. In local demo mode, choose **Authorize camera check**. | Open **Hardware Settings**. Select **Test connection**, then **Capture photo** to check the frame. |
+| Tap the artwork QR to enlarge it. Keep the white border visible. | Select **Start QR scanning**. Center one code in the guide. |
+| Replace the phone with the original drawing when prompted. | Select **Start object verification**. Review the comparison before continuing. |
+
+The bridge reads QR codes with ZXing and compares photos with OpenCV. A visual match cannot prove physical identity or safety. Local demo authorization is separate from the supervised deposit workflow.
+
+## Architecture
+
+| Layer | Implementation |
+| --- | --- |
+| Interface | [React 19 and TanStack Start routes](src/routes/), Tailwind CSS, TanStack Query and an [Android wrapper](mobile/) |
+| Server | [Server functions](src/lib/api/) and [HTTP routes](src/routes/api/) running in the Cloudflare Vite runtime |
+| Data | [Base44 entities](base44/entities/) for hosting and a [local D1 store](src/lib/local-store.server.js) for development |
+| Camera | [Arduino firmware](firmware/FanVault/), a [Python bridge](hardware/bridge.py) and [image comparison](hardware/vision.py) |
+| Project site | [Static HTML, CSS and JavaScript](docs/) with bundled screenshots and fonts |
+
+<details>
+<summary><strong>Local storage, secrets and deployment</strong></summary>
+
+- The CLI handles sign-in and private files. Local accounts and uploads can be temporary. Leave `%LOCALAPPDATA%\FanVault\DevTemp` intact during development. If the active media directory is removed, restart and reselect the photo. Restarting cannot recover deleted files.
+- Demo records persist under `.wrangler`. The [event configuration](src/lib/events.ts) supplies concept stations and campaigns. Local startup makes no production writes. In an authorized hosted demo, use **Load demo data** to create missing records before accepting gifts. The fallback catalog alone cannot provision hardware.
+- The [request middleware](src/lib/auth-middleware.js) forwards the visitor's identity. Protected handlers require authentication and ownership or role checks. See [server security](AGENTS.md#server-security).
+- Restart after changing `.env.local`. For hosting, configure secrets in the Base44 dashboard or with `base44 secrets set`. Read them in server handlers through `secrets.get()` from `base44:runtime`. Never prefix credentials with `VITE_`.
+- `GEMINI_API_KEY` enables VAULTBOT. `GEMINI_MODEL` selects the model. Signed-in chat is limited to eight model requests per user per minute per Worker. Use a shared quota for high-volume deployments.
+- `CV_SERVICE_KEY` and `CV_SERVICE_SECRET` enable Imagga checks on uploaded image bytes. Without them the app uses demo or manual review. Google Cloud Vision and the legacy custom endpoint use separate `GCV_SERVICE_KEY` and `CV_CUSTOM_KEY` credentials. Configured providers can incur charges.
+- The app renders HTML through [the root route](src/routes/__root.jsx). A production build emits `dist/client` and `dist/server`. To publish the full application, verify the linked project and its secrets, then use the Base44 builder or `base44 deploy`.
+
+</details>
+
+## Verification
+
+```powershell
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd test
+npm.cmd run build
+```
+
+The [workflow tests](tests/workflow.test.js) use in-memory SQLite and mocked provider responses. The type check covers event configuration. After setting up the hardware environment, run the camera tests with synthetic and fixture images.
+
+```powershell
+.\.venv\Scripts\python.exe hardware\test_qr.py
+.\.venv\Scripts\python.exe hardware\test_bridge.py
+```
+
+Test focus, lighting, phone glare and physical placement on the actual board before a live demonstration.
+
+## GitHub Pages
+
+The [showcase](docs/) is self-contained. On GitHub, open **Settings → Pages**, choose **Deploy from a branch**, select the branch containing this project and the **/docs** folder, then save. See [GitHub’s publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+
+GitHub Pages serves the tour only. Sign-in, uploads, voting and the camera bridge require the running application. The site links back to the repository automatically on standard `github.io` project URLs.
+
+Screenshots include the **Pearl Noir** and **Blue Ink** sketches. The site bundles [Barlow Condensed](docs/assets/barlow-license.txt) and [Inter](docs/assets/inter-license.txt) under their SIL Open Font Licenses.
